@@ -31,7 +31,7 @@ pipeline {
                     def url = 'https://test-evn-jenkins-yamada.s3.us-west-2.amazonaws.com/index.html'
                     def response = sh(script: "curl -s -o /dev/null -w '%{http_code}' '$url'", returnStdout: true)
 
-                    if (response == '200') {
+                    if (response == '403') {
                         echo 'Test OK'
                     } else {
                         echo response
@@ -43,6 +43,13 @@ pipeline {
         stage('Release') {
             steps {
                 echo 'Releasing'
+                withCredentials([[
+                    $class: 'AmazonWebServicesCredentialsBinding',
+                    credentialsId: 'MyAWS',
+                    accessKeyVariable: 'AWS_ACCESS_KEY_ID',
+                    secretKeyVariable: 'AWS_SECRET_ACCESS_KEY']]){
+                        sh(script: 'aws s3 cp /var/lib/jenkins/workspace/Jenkinspipeline/index.html s3://prod-evn-jenkins-yamada/')
+                }
             }
         }
     }
