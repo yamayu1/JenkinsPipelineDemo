@@ -31,7 +31,7 @@ pipeline {
                     def url = 'https://test-evn-jenkins-yamada.s3.us-west-2.amazonaws.com/index.html'
                     def response = sh(script: "curl -s -o /dev/null -w '%{http_code}' '$url'", returnStdout: true)
 
-                    if (response == '403') {
+                    if (response == '200') {
                         echo 'Test OK'
                     } else {
                         echo response
